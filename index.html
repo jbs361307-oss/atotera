@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>단위 접두어 마스터 퀴즈</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght=400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 메인 퀴즈 대시보드 영역을 중앙으로 정렬 */
+        .quiz-container {
+            width: 100%;
+            max-width: 650px;
+        }
+        .quiz-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .quiz-header h1 { margin: 0 0 8px 0; font-size: 22px; font-weight: 700; }
+        .quiz-header p { margin: 0; opacity: 0.9; font-size: 13px; }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+        .code-box {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 22px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+            min-height: 27px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        button {
+            padding: 14px 28px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        button:hover { background-color: #2563eb; }
+        
+        .result-box {
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+            font-size: 15px;
+        }
+        .correct { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .incorrect { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        
+        .explanation-box {
+            background-color: #f1f5f9;
+            border-left: 4px solid #3b82f6;
+            padding: 14px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #334155;
+            border-radius: 0 8px 8px 0;
+            display: none;
+            line-height: 1.6;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1>SI 단위 접두어 마스터 퀴즈</h1>
+        <p>아토부터 페타까지! 두 가지 유형 총 30문항 완전 정복 🔥</p>
+    </div>
+
+    <div id="quiz-card" class="card">
+        <div id="card-title" class="card-title">📌 [단위 변환] 퀴즈</div>
+        <div id="question-box" class="code-box">문제를 로딩하는 중입니다...</div>
+        
+        <div class="input-group">
+            <input type="text" id="user-answer" placeholder="정답을 입력하세요">
+            <button type="button" id="submit-btn">제출</button>
+        </div>
+
+        <div id="result-box" class="result-box"></div>
+        <div id="explanation-box" class="explanation-box"></div>
+        
+        <div class="nav-buttons">
+            <button type="button" id="next-btn" style="display: none; background-color: #8b5cf6;">다음 문제 ➡️</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const baseData = [
+        { name: "아토", value: "10의 -18승", symbol: "a" },
+        { name: "펨토", value: "10의 -15승", symbol: "f" },
+        { name: "피코", value: "10의 -12승", symbol: "p" },
+        { name: "나노", value: "10의 -9승", symbol: "n" },
+        { name: "마이크로", value: "10의 -6승", symbol: "μ" },
+        { name: "밀리", value: "10의 -3승", symbol: "m" },
+        { name: "센티", value: "10의 -2승", symbol: "c" },
+        { name: "데시", value: "10의 -1승", symbol: "d" },
+        { name: "데카", value: "10의 1승", symbol: "da" },
+        { name: "헥토", value: "10의 2승", symbol: "h" },
+        { name: "킬로", value: "10의 3승", symbol: "k" },
+        { name: "메가", value: "10의 6승", symbol: "M" },
+        { name: "기가", value: "10의 9승", symbol: "G" },
+        { name: "테라", value: "10의 12승", symbol: "T" },
+        { name: "페타", value: "10의 15승", symbol: "P" }
+    ];
+
+    let quizQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+
+    function generateQuiz() {
+        quizQuestions = [];
+        
+        baseData.forEach(item => {
+            // 유형 1: 거듭제곱 수 -> 단위 접두어 이름 (15개)
+            quizQuestions.push({
+                type: "numToPrefix",
+                questionText: `${item.value}에 해당하는 '단위 접두어 이름'은 무엇일까요?`,
+                quizDisplay: item.value,
+                correctAnswer: item.name,
+                hint: `기호로는 '${item.symbol}'라고 표기합니다.`
+            });
+            
+            // 유형 2: 단위 접두어 이름 -> 거듭제곱 수 (15개)
+            quizQuestions.push({
+                type: "prefixToNum",
+                questionText: `접두어 '${item.name}'가 의미하는 '10의 거듭제곱 수'는 무엇일까요?`,
+                quizDisplay: item.name,
+                correctAnswer: item.value,
+                hint: `예시 형태: '10의 X승' 또는 '10의 -X승'`
+            });
+        });
+
+        quizQuestions.sort(() => Math.random() - 0.5);
+    }
+
+    function showQuestion() {
+        if (currentIdx >= quizQuestions.length) {
+            showFinalResult();
+            return;
+        }
+        
+        const q = quizQuestions[currentIdx];
+        document.getElementById("card-title").innerText = `📌 [단위 변환] 퀴즈 (문제 ${currentIdx + 1}/${quizQuestions.length})`;
+        document.getElementById("question-box").innerText = q.quizDisplay;
+        
+        const inputField = document.getElementById("user-answer");
+        if(q.type === "numToPrefix") {
+            inputField.placeholder = "접두어 이름 입력 (예: 기가)";
+        } else {
+            inputField.placeholder = "거듭제곱 형태 입력 (예: 10의 9승)";
+        }
+        
+        inputField.value = "";
+        inputField.disabled = false;
+        document.getElementById("submit-btn").disabled = false;
+        
+        document.getElementById("result-box").style.display = "none";
+        document.getElementById("explanation-box").style.display = "none";
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    function checkAnswer() {
+        if (currentIdx >= quizQuestions.length) return;
+        
+        const q = quizQuestions[currentIdx];
+        const userInput = document.getElementById("user-answer").value.trim().replace(/\s+/g, '');
+        const targetAnswer = q.correctAnswer.replace(/\s+/g, '');
+        
+        const resultBox = document.getElementById("result-box");
+        const expBox = document.getElementById("explanation-box");
+        
+        if (userInput === targetAnswer) {
+            score++;
+            resultBox.className = "result-box correct";
+            resultBox.innerText = "⭕ 정답입니다! 아주 훌륭해요.";
+        } else {
+            resultBox.className = "result-box incorrect";
+            resultBox.innerText = `❌ 오답입니다! 정답은 [ ${q.correctAnswer} ] 입니다.`;
+        }
+        
+        expBox.innerHTML = `
+            <b>💡 문제 가이드 안내</b><br>
+            • 질문 원문: ${q.questionText}<br>
+            • 기호 힌트: ${q.hint}
+        `;
+        
+        resultBox.style.display = "block";
+        expBox.style.display = "block";
+        
+        document.getElementById("user-answer").disabled = true;
+        document.getElementById("submit-btn").disabled = true;
+        document.getElementById("next-btn").style.display = "block";
+    }
+
+    function showFinalResult() {
+        let comment = "완벽합니다! 30문제를 모두 마스터하셨네요! 🔥";
+        if (score < 15) {
+            comment = "틀린 부분을 보완해서 다시 한번 도전해 보세요! 📖";
+        }
+        
+        document.getElementById("quiz-card").innerHTML = `
+            <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #7c3aed; margin-bottom: 15px;">🎉 30문항 대장정 완료! 🎉</h2>
+                <p style="font-size: 18px; font-weight: 500;">최종 결과 점수: <b style="font-size: 24px; color: #3b82f6;">${score} / ${quizQuestions.length}</b> 문제 성공</p>
+                <p style="color: #64748b; font-size: 14px; margin-top: 10px;">${comment}</p>
+                <button type="button" onclick="location.reload()" style="margin-top: 20px; background-color: #64748b;">처음부터 다시 연습 🔄</button>
+            </div>
+        `;
+    }
+
+    document.getElementById("submit-btn").onclick = checkAnswer;
+    
+    document.getElementById("next-btn").onclick = function() {
+        currentIdx++;
+        showQuestion();
+    };
+    
+    document.getElementById("user-answer").onkeydown = function(e) {
+        if (e.key === 'Enter') checkAnswer();
+    };
+
+    generateQuiz();
+    showQuestion();
+</script>
+</body>
+</html>
